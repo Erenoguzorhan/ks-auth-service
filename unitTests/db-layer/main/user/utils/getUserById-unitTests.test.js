@@ -15,7 +15,7 @@ describe("getUserById module", () => {
     sandbox = sinon.createSandbox();
 
     UserStub = {
-      findByPk: sandbox.stub().resolves({
+      findOne: sandbox.stub().resolves({
         getData: () => fakeData,
       }),
       findAll: sandbox
@@ -49,15 +49,16 @@ describe("getUserById module", () => {
   describe("getUserById", () => {
     it("should return getData() for single ID", async () => {
       const result = await getUserById(fakeId);
-
       expect(result).to.deep.equal(fakeData);
-      sinon.assert.calledOnce(UserStub.findByPk);
-      sinon.assert.calledWith(UserStub.findByPk, fakeId);
+      sinon.assert.calledOnce(UserStub.findOne);
+      sinon.assert.calledWith(
+        UserStub.findOne,
+        sinon.match.has("where", sinon.match.has("id", fakeId)),
+      );
     });
 
     it("should return mapped getData() results for array of IDs", async () => {
       const result = await getUserById(["1", "2"]);
-
       expect(result).to.deep.equal([
         { id: "1", name: "Item 1" },
         { id: "2", name: "Item 2" },
@@ -69,22 +70,19 @@ describe("getUserById module", () => {
     });
 
     it("should return null if record not found (single ID)", async () => {
-      UserStub.findByPk.resolves(null);
+      UserStub.findOne.resolves(null);
       const result = await getUserById(fakeId);
-
       expect(result).to.be.null;
     });
 
     it("should return null if empty array returned from findAll", async () => {
       UserStub.findAll.resolves([]);
       const result = await getUserById(["a", "b"]);
-
       expect(result).to.deep.equal([]);
     });
 
     it("should wrap unexpected errors with HttpServerError (single ID)", async () => {
-      UserStub.findByPk.rejects(new Error("DB failure"));
-
+      UserStub.findOne.rejects(new Error("DB failure"));
       try {
         await getUserById("test");
         throw new Error("Expected HttpServerError");
@@ -97,7 +95,6 @@ describe("getUserById module", () => {
 
     it("should wrap unexpected errors with HttpServerError (array of IDs)", async () => {
       UserStub.findAll.rejects(new Error("array failure"));
-
       try {
         await getUserById(["fail"]);
         throw new Error("Expected HttpServerError");
@@ -109,9 +106,8 @@ describe("getUserById module", () => {
     });
 
     it("should return undefined if getData() returns undefined", async () => {
-      UserStub.findByPk.resolves({ getData: () => undefined });
+      UserStub.findOne.resolves({ getData: () => undefined });
       const result = await getUserById(fakeId);
-
       expect(result).to.be.undefined;
     });
 
@@ -120,9 +116,7 @@ describe("getUserById module", () => {
         { getData: () => undefined },
         { getData: () => undefined },
       ]);
-
       const result = await getUserById(["1", "2"]);
-
       expect(result).to.deep.equal([undefined, undefined]);
     });
   });

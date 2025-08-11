@@ -10,21 +10,24 @@ const initWithRestController = async (name, routeName, req, res) => {
   const restController = createServiceController(name, routeName, req, res);
   await restController.init();
 };
-
 const addSessionRoutes = () => {
   router.get("/currentuser", async (req, res) => {
-    await initWithRestController("currentuser", "currentuser", req, res);
-    if (req.session) {
-      req.session.accessToken = req.auth.accessToken;
-      res.status(200).send(req.session);
-    } else {
-      res.status(401).send("No login found");
+    try {
+      await initWithRestController("currentuser", "currentuser", req, res);
+      if (req.session) {
+        req.session.accessToken = req.auth.accessToken;
+        res.status(200).send(req.session);
+      } else {
+        res.status(401).send("No login found");
+      }
+    } catch (err) {
+      res.status(err.statusCode ?? 500).send(err.message);
     }
   });
 
   router.get("/publickey", (req, res, next) => {
     const fs = require("fs");
-    keyFolderName = process.env.KEYS_FOLDER ?? "keys";
+    const keyFolderName = process.env.KEYS_FOLDER ?? "keys";
     const keyId = req.query.keyId ?? global.currentKeyId;
     const keyPath = path.join(
       __dirname,
@@ -42,8 +45,8 @@ const addSessionRoutes = () => {
   });
 
   router.get("/permissions", async (req, res) => {
-    await initWithRestController("permissions", "permissions", req, res);
     try {
+      await initWithRestController("permissions", "permissions", req, res);
       if (req.auth) {
         console.log("asking for permissions of user:", req.session.userId);
         const pAll = await req.auth.getCurrentUserPermissions();
@@ -77,8 +80,8 @@ const addSessionRoutes = () => {
   });
 
   router.get("/permissions/:permissionName", async (req, res) => {
-    await initWithRestController("onepermission", "onepermission", req, res);
     try {
+      await initWithRestController("onepermission", "onepermission", req, res);
       const pName = req.params.permissionName;
       if (req.auth) {
         console.log("asking for permission filter of:", pName);
@@ -93,8 +96,8 @@ const addSessionRoutes = () => {
   });
 
   router.get("/linksession", async (req, res) => {
-    await initWithRestController("linksession", "linksession", req, res);
     try {
+      await initWithRestController("linksession", "linksession", req, res);
       const accessToken = req.query.token;
 
       const cookieName = process.env.COOKIE_NAME;
@@ -150,7 +153,12 @@ const addLoginRoutes = () => {
       res.status(200).send(sessionManager.session);
     } catch (err) {
       console.error("Error in loginUserController:", err);
-      res.status(500).send("Login failed: " + err.message);
+      res.status(500).send({
+        errorCode: err.errorCode || "LoginFailed",
+        errorMessage: err.message || "Login failed",
+        status: err.status || 500,
+        grpcStatus: err.grpcStatus || 500,
+      });
     }
   });
 
@@ -181,18 +189,19 @@ const addLoginRoutes = () => {
   router.post("/logout", async (req, res) => {
     // const loginSession = createSessionManager();
     // loginSession.logoutUserController(req, res, next);
-    const restController = createServiceController(
-      "logout",
-      "logout",
-      req,
-      res,
-    );
-    await restController.init();
 
-    const sessionManager = restController.sessionManager;
-
-    console.log("logoutUserController", req.session?.userId);
     try {
+      const restController = createServiceController(
+        "logout",
+        "logout",
+        req,
+        res,
+      );
+      await restController.init();
+
+      const sessionManager = restController.sessionManager;
+
+      console.log("logoutUserController", req.session?.userId);
       try {
         if (req.session) {
           console.log("deleting session from redis", req.session.sessionId);

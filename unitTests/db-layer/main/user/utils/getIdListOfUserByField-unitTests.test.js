@@ -6,7 +6,7 @@ const { Op } = require("sequelize");
 describe("getIdListOfUserByField module", () => {
   let sandbox;
   let getIdListOfUserByField;
-  let UserStub, hexaLogger;
+  let UserStub;
 
   beforeEach(() => {
     sandbox = sinon.createSandbox();
@@ -14,10 +14,6 @@ describe("getIdListOfUserByField module", () => {
     UserStub = {
       findAll: sandbox.stub().resolves([{ id: "1" }, { id: "2" }]),
       email: "example-type",
-    };
-
-    hexaLogger = {
-      insertError: sandbox.stub(),
     };
 
     getIdListOfUserByField = proxyquire(
@@ -44,7 +40,6 @@ describe("getIdListOfUserByField module", () => {
               this.name = "NotFoundError";
             }
           },
-          hexaLogger,
         },
         sequelize: { Op },
       },
@@ -118,19 +113,6 @@ describe("getIdListOfUserByField module", () => {
       } catch (err) {
         expect(err.name).to.equal("HttpServerError");
         expect(err.details.message).to.equal("query failed");
-      }
-    });
-
-    it("should log error to hexaLogger if any error occurs", async () => {
-      const error = new Error("boom");
-      UserStub.findAll.rejects(error);
-      UserStub["email"] = "string";
-
-      try {
-        await getIdListOfUserByField("email", "test", false);
-      } catch (err) {
-        sinon.assert.calledOnce(hexaLogger.insertError);
-        sinon.assert.calledWithMatch(hexaLogger.insertError, "DatabaseError");
       }
     });
   });

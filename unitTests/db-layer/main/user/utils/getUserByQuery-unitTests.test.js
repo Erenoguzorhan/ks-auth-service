@@ -52,7 +52,12 @@ describe("getUserByQuery module", () => {
 
       expect(result).to.deep.equal({ id: fakeId, name: "Test User" });
       sinon.assert.calledOnce(UserStub.findOne);
-      sinon.assert.calledWith(UserStub.findOne, { where: { id: fakeId } });
+      sinon.assert.calledWith(UserStub.findOne, {
+        where: {
+          id: fakeId,
+          isActive: true,
+        },
+      });
     });
 
     it("should return null if no record is found", async () => {

@@ -8,14 +8,22 @@ const getUserAggById = async (userId) => {
   try {
     const forWhereClause = false;
     const includes = [];
+
     const user = Array.isArray(userId)
       ? await User.findAll({
           where: {
             id: { [Op.in]: userId },
+            isActive: true,
           },
           include: includes,
         })
-      : await User.findByPk(userId, { include: includes });
+      : await User.findOne({
+          where: {
+            id: userId,
+            isActive: true,
+          },
+          include: includes,
+        });
 
     if (!user) {
       return null;

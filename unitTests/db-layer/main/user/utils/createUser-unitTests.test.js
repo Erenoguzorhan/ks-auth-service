@@ -8,8 +8,14 @@ describe("createUser module", () => {
   let UserStub, ElasticIndexerStub, newUUIDStub;
 
   const fakeId = "uuid-123";
+  const baseValidInput = {
+    email: "email_val",
+    password: "password_val",
+    fullname: "fullname_val",
+    emailVerified: "emailVerified_val",
+  };
   const mockCreatedUser = {
-    getData: () => ({ id: fakeId, ...{ id: "custom-id" } }),
+    getData: () => ({ id: fakeId, ...baseValidInput }),
   };
 
   beforeEach(() => {
@@ -52,21 +58,24 @@ describe("createUser module", () => {
 
   afterEach(() => sandbox.restore());
 
+  const getValidInput = (overrides = {}) => ({
+    ...baseValidInput,
+    ...overrides,
+  });
+
   describe("createUser", () => {
     it("should create User and index to elastic if valid data", async () => {
-      const input = { id: "custom-id" };
+      const input = getValidInput();
       const result = await createUser(input);
 
-      expect(result).to.deep.equal({ id: fakeId, ...{ id: "custom-id" } });
+      expect(result).to.deep.equal({ id: fakeId, ...baseValidInput });
       sinon.assert.calledOnce(UserStub.create);
       sinon.assert.calledOnce(ElasticIndexerStub);
-
-      sinon.assert.notCalled(newUUIDStub); // id was provided
     });
 
     it("should throw HttpServerError if User.create fails", async () => {
       UserStub.create.rejects(new Error("DB error"));
-      const input = { id: "custom-id" };
+      const input = getValidInput();
 
       try {
         await createUser(input);
@@ -81,14 +90,14 @@ describe("createUser module", () => {
 
   describe("validateData", () => {
     it("should generate new UUID if id is not provided", async () => {
-      const input = { ...{ id: "custom-id" } };
+      const input = getValidInput();
       delete input.id;
       await createUser(input);
       sinon.assert.calledOnce(newUUIDStub);
     });
 
     it("should use provided id if present", async () => {
-      const input = { ...{ id: "custom-id" }, id: "existing-id" };
+      const input = getValidInput({ id: "existing-id" });
       await createUser(input);
       sinon.assert.notCalled(newUUIDStub);
       sinon.assert.calledWith(
@@ -97,13 +106,13 @@ describe("createUser module", () => {
       );
     });
 
-    it("should not throw if requiredFields is empty or satisfied", async () => {
-      const input = { id: "custom-id" };
+    it("should not throw if requiredFields is satisfied", async () => {
+      const input = getValidInput();
       await createUser(input);
     });
 
     it("should not overwrite id if already present", async () => {
-      const input = { ...{ id: "custom-id" }, id: "custom-id" };
+      const input = getValidInput({ id: "custom-id" });
       await createUser(input);
       sinon.assert.notCalled(newUUIDStub);
       sinon.assert.calledWith(
@@ -111,11 +120,24 @@ describe("createUser module", () => {
         sinon.match({ id: "custom-id" }),
       );
     });
+
+    it("should throw BadRequestError if required field is missing", async () => {
+      const input = getValidInput();
+      delete input["email"];
+      try {
+        await createUser(input);
+        throw new Error("Expected HttpServerError");
+      } catch (err) {
+        expect(err.name).to.equal("HttpServerError");
+        expect(err.details.name).to.equal("BadRequestError");
+        expect(err.details.message).to.include('Field "email" is required');
+      }
+    });
   });
 
   describe("indexDataToElastic", () => {
     it("should call ElasticIndexer with user data", async () => {
-      const input = { id: "custom-id" };
+      const input = getValidInput();
       await createUser(input);
       sinon.assert.calledOnce(ElasticIndexerStub);
       sinon.assert.calledOnce(ElasticIndexerStub().indexData);
@@ -123,7 +145,7 @@ describe("createUser module", () => {
 
     it("should throw HttpServerError if ElasticIndexer.indexData fails", async () => {
       ElasticIndexerStub().indexData.rejects(new Error("Elastic error"));
-      const input = { id: "custom-id" };
+      const input = getValidInput();
 
       try {
         await createUser(input);

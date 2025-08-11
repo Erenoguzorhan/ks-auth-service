@@ -266,7 +266,7 @@ class ElasticSearchLogger extends HexaLogger {
     try {
       await this.updateLoggerMappings();
     } catch (err) {
-      console.log("Error updating logger mappings:", err);
+      console.log("Error updating logger mappings:", err.message);
       return false;
     }
 

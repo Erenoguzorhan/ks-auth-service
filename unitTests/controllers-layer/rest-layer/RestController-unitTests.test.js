@@ -20,7 +20,16 @@ describe("RestController", () => {
       },
     );
 
-    req = { requestId: "req-123" };
+    req = {
+      requestId: "req-123",
+      method: "GET",
+      url: "/test",
+      body: {},
+      query: {},
+      params: {},
+      headers: {},
+      path: "/test",
+    };
     res = {
       status: sinon.stub().returnsThis(),
       send: sinon.stub(),
@@ -35,19 +44,12 @@ describe("RestController", () => {
   });
 
   it("should initialize with correct default values", () => {
-    const controller = new RestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new RestController("testFunc", "testRoute", req, res);
 
     expect(controller.name).to.equal("testFunc");
     expect(controller.routeName).to.equal("testRoute");
     expect(controller._req).to.equal(req);
     expect(controller._res).to.equal(res);
-    expect(controller._next).to.equal(next);
     expect(controller.crudType).to.equal("get");
     expect(controller.status).to.equal(200);
     expect(controller.dataName).to.equal("resData");
@@ -55,13 +57,7 @@ describe("RestController", () => {
   });
 
   it("should call _logRequest with request data", async () => {
-    const controller = new RestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new RestController("testFunc", "testRoute", req, res);
     await controller._logRequest();
 
     expect(
@@ -76,13 +72,7 @@ describe("RestController", () => {
   });
 
   it("should call _logResponse with response data", async () => {
-    const controller = new RestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new RestController("testFunc", "testRoute", req, res);
     controller.response = { message: "done" };
     await controller._logResponse();
 
@@ -95,34 +85,6 @@ describe("RestController", () => {
         "req-123",
       ),
     ).to.be.true;
-  });
-
-  it("should call _logManagerCreateError on apiManager init error", async () => {
-    class TestController extends RestController {
-      async createApiManager() {
-        throw new Error("manager error");
-      }
-    }
-
-    const controller = new TestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
-    await controller.processRequest();
-
-    expect(
-      hexaLogger.insertError.calledWithMatch(
-        "RestRequestManagerCreateError",
-        sinon.match.has("function", "testFunc"),
-        "testRoute.js->testFunc",
-        sinon.match.any,
-        "req-123",
-      ),
-    ).to.be.true;
-    expect(next.calledOnce).to.be.true;
   });
 
   it("should execute request and send response", async () => {
@@ -142,13 +104,7 @@ describe("RestController", () => {
       }
     }
 
-    const controller = new TestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new TestController("testFunc", "testRoute", req, res);
 
     await controller.processRequest();
 
@@ -176,19 +132,14 @@ describe("RestController", () => {
             cookieName: "sessionId",
             cookieValue: "abc123",
           },
+          doDownload: sinon.stub().resolves(false),
         };
       }
     }
 
     process.env.COOKIE_URL = "example.com";
 
-    const controller = new TestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new TestController("testFunc", "testRoute", req, res);
     await controller.processRequest();
 
     expect(
@@ -207,30 +158,19 @@ describe("RestController", () => {
         return {
           execute: sinon.stub().resolves({}),
           redirectUrl: "https://redirect.me",
+          doDownload: sinon.stub().resolves(false),
         };
       }
     }
 
-    const controller = new TestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new TestController("testFunc", "testRoute", req, res);
     await controller.processRequest();
 
     expect(res.redirect.calledWith("https://redirect.me")).to.be.true;
   });
 
   it("redirect() should return false if no redirectUrl is set", async () => {
-    const controller = new RestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new RestController("testFunc", "testRoute", req, res);
     controller.apiManager = {}; // no redirectUrl
     const result = await controller.redirect();
     expect(result).to.be.false;
@@ -249,26 +189,14 @@ describe("RestController", () => {
       }
     }
 
-    const controller = new TestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new TestController("testFunc", "testRoute", req, res);
     await controller.processRequest();
 
     expect(doDownloadStub.calledOnce).to.be.true;
   });
 
   it("doDownload() should throw if apiManager has no doDownload method", async () => {
-    const controller = new RestController(
-      "testFunc",
-      "testRoute",
-      req,
-      res,
-      next,
-    );
+    const controller = new RestController("testFunc", "testRoute", req, res);
     controller.apiManager = {};
     try {
       await controller.doDownload();
@@ -291,8 +219,7 @@ describe("RestController", () => {
       "testFunc",
       "testRoute",
       req,
-      res,
-      next,
+      res
     );
     await controller.processRequest();
     expect(next.calledOnce).to.be.true;

@@ -633,6 +633,410 @@ class SequelizeNorExpression {
   }
 }
 
+class MongoDbEqualExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: this.r };
+  }
+}
+
+class MongoDbNotEqualExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $ne: this.r } };
+  }
+}
+
+class MongoDbGreaterThanExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $gt: this.r } };
+  }
+}
+
+class MongoDbGreaterThanOrEqualExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $gte: this.r } };
+  }
+}
+
+class MongoDbLessThanExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $lt: this.r } };
+  }
+}
+
+class MongoDbLessThanOrEqualExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $lte: this.r } };
+  }
+}
+
+class MongoDbInExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $in: this.r ?? [] } };
+  }
+}
+
+class MongoDbNotInExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $nin: this.r ?? [] } };
+  }
+}
+
+class MongoDbLikeExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $regex: new RegExp(this.r), $options: "i" } };
+  }
+}
+
+class MongoDbNotLikeExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $not: new RegExp(this.r), $options: "i" } };
+  }
+}
+
+class MongoDbILikeExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $regex: new RegExp(this.r), $options: "i" } };
+  }
+}
+
+class MongoDbNotILikeExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $not: new RegExp(this.r), $options: "i" } };
+  }
+}
+
+class MongoDbIsNullExpression {
+  constructor(r) {
+    this.r = r;
+  }
+  build() {
+    return { [this.r]: null };
+  }
+}
+
+class MongoDbNotNullExpression {
+  constructor(r) {
+    this.r = r;
+  }
+  build() {
+    return { [this.r]: { $ne: null } };
+  }
+}
+
+class MongoDbBetweenExpression {
+  constructor(r, l) {
+    this.r = r;
+    this.l = l;
+  }
+  build() {
+    return {
+      [this.r]: {
+        $gte: this.l[0],
+        $lte: this.l[1],
+      },
+    };
+  }
+}
+
+class MongoDbNotBetweenExpression {
+  constructor(r, l) {
+    this.r = r;
+    this.l = l;
+  }
+  build() {
+    return {
+      [this.r]: {
+        $not: {
+          $gte: this.l[0],
+          $lte: this.l[1],
+        },
+      },
+    };
+  }
+}
+
+class MongoDbContainsExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $elemMatch: { $eq: this.r } } };
+  }
+}
+
+class MongoDbNotContainsExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return {
+      [this.l]: { $not: { $elemMatch: { $eq: this.r } } },
+    };
+  }
+}
+
+class MongoDbStartsExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $regex: new RegExp("^" + this.r) } };
+  }
+}
+
+class MongoDbNotStartsExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return {
+      [this.l]: { $not: { $regex: new RegExp("^" + this.r) } },
+    };
+  }
+}
+
+class MongoDbEndsExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $regex: new RegExp(this.r + "$") } };
+  }
+}
+
+class MongoDbNotEndsExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return {
+      [this.l]: { $not: { $regex: new RegExp(this.r + "$") } },
+    };
+  }
+}
+
+class MongoDbMatchExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $regex: new RegExp(this.r) } };
+  }
+}
+
+class MongoDbNotMatchExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return {
+      [this.l]: { $not: { $regex: new RegExp(this.r) } },
+    };
+  }
+}
+
+class MongoDbOverlapExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $elemMatch: { $in: this.r } } };
+  }
+}
+
+class MongoDbNotOverlapExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return {
+      [this.l]: { $not: { $elemMatch: { $in: this.r } } },
+    };
+  }
+}
+
+class MongoDbAndExpression {
+  constructor(expArray) {
+    this.expArray = expArray;
+  }
+  build() {
+    return {
+      $and: this.expArray.map((exp) => (exp?.build ? exp.build() : exp)),
+    };
+  }
+}
+
+class MongoDbOrExpression {
+  constructor(expArray) {
+    this.expArray = expArray;
+  }
+  build() {
+    return {
+      $or: this.expArray.map((exp) => (exp?.build ? exp.build() : exp)),
+    };
+  }
+}
+
+class MongoDbNotExpression {
+  constructor(exp) {
+    this.exp = exp;
+  }
+  build() {
+    return {
+      $not: this.exp?.build ? this.exp.build() : this.exp,
+    };
+  }
+}
+
+class MongoDbNorExpression {
+  constructor(expArray) {
+    this.expArray = expArray;
+  }
+  build() {
+    return {
+      $nor: this.expArray.map((exp) => (exp?.build ? exp.build() : exp)),
+    };
+  }
+}
+
+class MongoDbExistsExpression {
+  constructor(l) {
+    this.l = l;
+  }
+  build() {
+    return { [this.l]: { $exists: true } };
+  }
+}
+
+class MongoDbNotExistsExpression {
+  constructor(l) {
+    this.l = l;
+  }
+  build() {
+    return { [this.l]: { $exists: false } };
+  }
+}
+
+class MongoDbAllExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $all: this.r } };
+  }
+}
+
+class MongoDbNotAllExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $not: { $all: this.r } } };
+  }
+}
+
+class MongoDbSizeExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $size: this.r } };
+  }
+}
+
+class MongoDbNotSizeExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $not: { $size: this.r } } };
+  }
+}
+
+class MongoDbAnyExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return { [this.l]: { $elemMatch: { $in: this.r } } };
+  }
+}
+
+class MongoDbNotAnyExpression {
+  constructor(l, r) {
+    this.l = l;
+    this.r = r;
+  }
+  build() {
+    return {
+      [this.l]: { $not: { $elemMatch: { $in: this.r } } },
+    };
+  }
+}
+
 const ElasticExpressions = {
   eq: ElasticEqualExpression,
   ne: ElasticNotEqualExpression,
@@ -700,79 +1104,47 @@ const SequelizeExpressions = {
 };
 
 const MongoDbExpressions = {
-  eq: (l, r) => ({ [l]: r }),
-  ne: (l, r) => ({ [l]: { $ne: r } }),
-  gt: (l, r) => ({ [l]: { $gt: r } }),
-  gte: (l, r) => ({ [l]: { $gte: r } }),
-  lt: (l, r) => ({ [l]: { $lt: r } }),
-  lte: (l, r) => ({ [l]: { $lte: r } }),
-  in: (l, r) => ({ [l]: { $in: r ?? [] } }),
-  nin: (l, r) => ({ [l]: { $nin: r ?? [] } }),
-  like: (l, r) => ({ [l]: { $regex: new RegExp(r), $options: "i" } }),
-  nlike: (l, r) => ({ [l]: { $not: new RegExp(r), $options: "i" } }),
-  ilike: (l, r) => ({ [l]: { $regex: new RegExp(r), $options: "i" } }),
-  nilike: (l, r) => ({ [l]: { $not: new RegExp(r), $options: "i" } }),
-  isnull: (r) => ({ [r]: null }),
-  notnull: (r) => ({ [r]: { $ne: null } }),
-  between: (r, l) => ({
-    [r]: {
-      $gte: l[0],
-      $lte: l[1],
-    },
-  }),
-  nbetween: (r, l) => ({
-    [r]: {
-      $not: {
-        $gte: l[0],
-        $lte: l[1],
-      },
-    },
-  }),
-  contains: (l, r) => ({ [l]: { $elemMatch: { $eq: r } } }),
-  ncontains: (l, r) => ({
-    [l]: { $not: { $elemMatch: { $eq: r } } },
-  }),
-  starts: (l, r) => ({ [l]: { $regex: new RegExp("^" + r) } }),
-  nstarts: (l, r) => ({
-    [l]: { $not: { $regex: new RegExp("^" + r) } },
-  }),
-  ends: (l, r) => ({ [l]: { $regex: new RegExp(r + "$") } }),
-  nends: (l, r) => ({
-    [l]: { $not: { $regex: new RegExp(r + "$") } },
-  }),
-  match: (l, r) => ({ [l]: { $regex: new RegExp(r) } }),
-  nmatch: (l, r) => ({
-    [l]: { $not: { $regex: new RegExp(r) } },
-  }),
-  overlap: (l, r) => ({ [l]: { $elemMatch: { $in: r } } }),
-  noverlap: (l, r) => ({
-    [l]: { $not: { $elemMatch: { $in: r } } },
-  }),
-  and: (expArray) => ({
-    $and: expArray.map((exp) => exp),
-  }),
-  or: (expArray) => ({
-    $or: expArray.map((exp) => exp),
-  }),
-  not: (exp) => ({
-    $not: exp,
-  }),
-  nor: (expArray) => ({
-    $nor: expArray.map((exp) => exp),
-  }),
-  exists: (l) => ({ [l]: { $exists: true } }),
-  nexists: (l) => ({ [l]: { $exists: false } }),
-  all: (l, r) => ({ [l]: { $all: r } }),
-  notall: (l, r) => ({ [l]: { $not: { $all: r } } }),
-  size: (l, r) => ({ [l]: { $size: r } }),
-  notsize: (l, r) => ({ [l]: { $not: { $size: r } } }),
-  any: (l, r) => ({ [l]: { $elemMatch: { $in: r } } }),
-  notany: (l, r) => ({
-    [l]: { $not: { $elemMatch: { $in: r } } },
-  }),
+  eq: MongoDbEqualExpression,
+  ne: MongoDbNotEqualExpression,
+  gt: MongoDbGreaterThanExpression,
+  gte: MongoDbGreaterThanOrEqualExpression,
+  lt: MongoDbLessThanExpression,
+  lte: MongoDbLessThanOrEqualExpression,
+  in: MongoDbInExpression,
+  nin: MongoDbNotInExpression,
+  like: MongoDbLikeExpression,
+  nlike: MongoDbNotLikeExpression,
+  ilike: MongoDbILikeExpression,
+  nilike: MongoDbNotILikeExpression,
+  isnull: MongoDbIsNullExpression,
+  notnull: MongoDbNotNullExpression,
+  between: MongoDbBetweenExpression,
+  nbetween: MongoDbNotBetweenExpression,
+  contains: MongoDbContainsExpression,
+  ncontains: MongoDbNotContainsExpression,
+  starts: MongoDbStartsExpression,
+  nstarts: MongoDbNotStartsExpression,
+  ends: MongoDbEndsExpression,
+  nends: MongoDbNotEndsExpression,
+  match: MongoDbMatchExpression,
+  nmatch: MongoDbNotMatchExpression,
+  overlap: MongoDbOverlapExpression,
+  noverlap: MongoDbNotOverlapExpression,
+  and: MongoDbAndExpression,
+  or: MongoDbOrExpression,
+  not: MongoDbNotExpression,
+  nor: MongoDbNorExpression,
+  exists: MongoDbExistsExpression,
+  nexists: MongoDbNotExistsExpression,
+  all: MongoDbAllExpression,
+  notall: MongoDbNotAllExpression,
+  size: MongoDbSizeExpression,
+  notsize: MongoDbNotSizeExpression,
+  any: MongoDbAnyExpression,
+  notany: MongoDbNotAnyExpression,
 };
 
-convertKeyValueToQuery = (key, value, platform) => {
+const convertKeyValueToQuery = (key, value, platform) => {
   if (key.startsWith("$")) {
     const op = key.slice(1);
     return new platform[op](convertToSystemQuery(value, platform));
@@ -788,7 +1160,7 @@ convertKeyValueToQuery = (key, value, platform) => {
   }
 };
 
-convertToSystemQuery = (query, platform) => {
+const convertToSystemQuery = (query, platform) => {
   if (Array.isArray(query)) {
     return query.map((item) => convertToSystemQuery(item, platform));
   }
@@ -829,7 +1201,7 @@ const convertUserQueryToSequelizeQuery = (userQuery) => {
 
 const convertUserQueryToMongoDbQuery = (userQuery) => {
   let mQuery = convertToSystemQuery(userQuery, MongoDbExpressions);
-  return mQuery;
+  return mQuery ? mQuery.build() : null;
 };
 
 module.exports = {

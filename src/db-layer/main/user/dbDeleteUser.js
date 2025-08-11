@@ -53,6 +53,10 @@ class DbDeleteUserCommand extends DBSoftDeleteSequelizeCommand {
     await elasticIndexer.deleteData(this.dbData.id);
   }
 
+  //should i add this here?
+
+  // ask about this should i rename the whereClause to dataClause???
+
   async transposeResult() {
     // transpose dbData
   }

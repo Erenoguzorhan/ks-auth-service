@@ -11,13 +11,15 @@ const fs = require("fs");
 const path = require("path");
 const jwt = require("jsonwebtoken");
 const { createJWT, createJWT_RSA } = require("common");
-const {
-  NotAuthenticatedError,
-  ForbiddenError,
-  HttpServerError,
-} = require("common");
 
 const { getPublicKey } = require("utils");
+const {
+  HttpServerError,
+  ForbiddenError,
+  BadRequestError,
+  NotAuthenticatedError,
+  ErrorCodes,
+} = require("common");
 
 //
 class HexaAuth {
@@ -187,6 +189,9 @@ class HexaAuth {
       this.tenantId = await this.getTenantIdByCodename(
         request[this.tenantName + "Codename"],
       );
+      if (!this.tenantId) {
+        throw new BadRequestError("errMsg_noTenantRegisteredWithGivenCodeName");
+      }
     }
 
     if (!this.tenantId) {
@@ -198,6 +203,8 @@ class HexaAuth {
 
     this["_" + this.tenantIdName] = this.tenantId;
     this[this.tenantIdName] = this.tenantId;
+
+    request[this.tenantIdName] = this.tenantId;
 
     console.log("Request made for tenantId:", this.tenantId);
   }
@@ -453,8 +460,15 @@ class HexaAuth {
   }
 
   async checkTenantMatch(session) {
+    const sessionTenantId = session[this.tenantIdName];
+    const requestTenantId = this[this.tenantIdName];
+    if (
+      sessionTenantId == this.rootTenantId ||
+      requestTenantId == this.rootTenantId
+    )
+      return;
     if (this.tenantIdName) {
-      if (session[this.tenantIdName] !== this[this.tenantIdName]) {
+      if (sessionTenantId !== requestTenantId) {
         throw new NotAuthenticatedError("errMsg_TenantMismatch");
       }
     }

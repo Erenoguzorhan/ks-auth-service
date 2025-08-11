@@ -44,6 +44,10 @@ class ListUsersManager extends UserManager {
     this.requestData = request.inputData;
   }
 
+  readMcpParameters(request) {
+    this.requestData = request.mcpParams;
+  }
+
   async transformParameters() {}
 
   async setVariables() {}

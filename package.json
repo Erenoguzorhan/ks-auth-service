@@ -6,10 +6,10 @@
     "doc": "docs"
   },
   "scripts": {
-    "start": "env NODE_ENV=dev NODE_TLS_REJECT_UNAUTHORIZED='0' nodemon src/index.js",
-    "start-stage": "env NODE_ENV=stage node src/index.js",
-    "start-prod": "env NODE_ENV=prod node src/index.js",
-    "start-test": "env NODE_ENV=test node src/index.js",
+    "start": "env SERVICE_CONFIG=dev NODE_TLS_REJECT_UNAUTHORIZED='0' nodemon src/index.js",
+    "start-stage": "env SERVICE_CONFIG=stage node src/index.js",
+    "start-prod": "env SERVICE_CONFIG=prod node src/index.js",
+    "start-test": "env SERVICE_CONFIG=test node src/index.js",
     "autotests": "mocha unitTests/**/*.test.js --exit"
   },
   "keywords": [],
@@ -30,6 +30,7 @@
     "jsonwebtoken": "^9.0.2",
     "kafkajs": "^2.2.4",
     "mindbricks-api-face": "*",
+    "mindbricks-auth-face": "*",
     "mongoose": "^7.6.1",
     "pg": "^8.11.3",
     "pg-hstore": "^2.3.4",
@@ -43,15 +44,18 @@
     "simple-oauth2": "^4.3.0",
     "swagger-ui-express": "^5.0.1",
     "stripe": "^14.6.0",
+    "supertest": "^7.1.1",
     "object-hash": "^3.0.0",
     "module-alias": "^2.2.3",
     "node-cron": "^3.0.3",
     "jose": "^6.0.11",
-    "sharp": "^0.34.1"
+    "sharp": "^0.34.1",
+    "@modelcontextprotocol/sdk": "^1.15.0",
+    "zod": "^3.25.74"
   },
   "devDependencies": {
     "nodemon": "^3.0.2",
-    "mocha": "^11.1.0",
+    "mocha": "^11.7.1",
     "chai": "^4.3.4",
     "sinon": "^16.1.1",
     "proxyquire": "^2.1.3"
@@ -76,6 +80,7 @@
     "sessionLayer": "src/project-session",
     "kafkaLayer": "src/controllers-layer/kafka-layer",
     "restLayer": "src/controllers-layer/rest-layer",
-    "grpcLayer": "src/controllers-layer/grpc-layer"
+    "grpcLayer": "src/controllers-layer/grpc-layer",
+    "mcpLayer": "src/controllers-layer/mcp-layer"
   }
 }

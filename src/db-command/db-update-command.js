@@ -241,7 +241,7 @@ class DBUpdateSequelizeCommand extends DBUpdateCommand {
 
   async _updateSilentEachBulkItem(item) {
     const itemClause = await this.getDataClauseForEachItem(item);
-    [rowsCount, [dbDoc]] = await this.dbModel.update(itemClause, {
+    const [rowsCount, [dbDoc]] = await this.dbModel.update(itemClause, {
       where: { id: item.id },
       returning: true,
     });

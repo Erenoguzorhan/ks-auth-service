@@ -1,10 +1,10 @@
-const { UpdateUserroleManager } = require("managers");
+const { UpdateUserRoleManager } = require("managers");
 
 const AuthRestController = require("../../AuthServiceRestController");
 
-class UpdateUserroleRestController extends AuthRestController {
+class UpdateUserRoleRestController extends AuthRestController {
   constructor(req, res) {
-    super("updateUserrole", "updateuserrole", req, res);
+    super("updateUserRole", "updateuserrole", req, res);
     this.dataName = "user";
     this.crudType = "update";
     this.status = 200;
@@ -12,20 +12,20 @@ class UpdateUserroleRestController extends AuthRestController {
   }
 
   createApiManager() {
-    return new UpdateUserroleManager(this._req, "rest");
+    return new UpdateUserRoleManager(this._req, "rest");
   }
 }
 
-const updateUserrole = async (req, res, next) => {
-  const updateUserroleRestController = new UpdateUserroleRestController(
+const updateUserRole = async (req, res, next) => {
+  const updateUserRoleRestController = new UpdateUserRoleRestController(
     req,
     res,
   );
   try {
-    await updateUserroleRestController.processRequest();
+    await updateUserRoleRestController.processRequest();
   } catch (err) {
     return next(err);
   }
 };
 
-module.exports = updateUserrole;
+module.exports = updateUserRole;

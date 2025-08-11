@@ -28,13 +28,13 @@ If you want to use the cache by other select criteria, you can configure any dat
 
 ### Properties Schema
 
-| Property        | Type    | Required | Description                                                             |
-| --------------- | ------- | -------- | ----------------------------------------------------------------------- |
-| `email`         | String  | Yes      | A string value to represent the user&#39;s email.                       |
-| `password`      | String  | Yes      | A string value to represent the user&#39;s password as hashed.          |
-| `fullname`      | String  | Yes      | A string value to represent the fullname of the user                    |
-| `avatar`        | String  | No       | The avatar icon of the user.                                            |
-| `emailVerified` | Boolean | Yes      | A boolean value to represent the email verification status of the user. |
+| Property        | Type    | Required | Description                                                                       |
+| --------------- | ------- | -------- | --------------------------------------------------------------------------------- |
+| `email`         | String  | Yes      | A string value to represent the user&#39;s email.                                 |
+| `password`      | String  | Yes      | A string value to represent the user&#39;s password. It will be stored as hashed. |
+| `fullname`      | String  | Yes      | A string value to represent the fullname of the user                              |
+| `avatar`        | String  | No       | The avatar url of the user. A random avatar will be generated if not provided     |
+| `emailVerified` | Boolean | Yes      | A boolean value to represent the email verification status of the user.           |
 
 - Required properties are mandatory for creating objects and must be provided in the request body if no default value is set.
 

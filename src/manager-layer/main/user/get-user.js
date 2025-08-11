@@ -45,6 +45,11 @@ class GetUserManager extends UserManager {
     this.requestData = request.inputData;
   }
 
+  readMcpParameters(request) {
+    this.userId = request.mcpParams.userId;
+    this.requestData = request.mcpParams;
+  }
+
   async transformParameters() {}
 
   async setVariables() {}

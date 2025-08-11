@@ -15,7 +15,7 @@ const User = sequelize.define(
       allowNull: false,
     },
     password: {
-      //  A string value to represent the user's password as hashed.
+      //  A string value to represent the user's password. It will be stored as hashed.
       type: DataTypes.STRING,
       allowNull: false,
     },
@@ -25,7 +25,7 @@ const User = sequelize.define(
       allowNull: false,
     },
     avatar: {
-      // The avatar icon of the user.
+      // The avatar url of the user. A random avatar will be generated if not provided
       type: DataTypes.STRING,
       allowNull: true,
     },

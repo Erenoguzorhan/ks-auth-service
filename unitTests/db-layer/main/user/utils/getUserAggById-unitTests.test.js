@@ -15,7 +15,7 @@ describe("getUserAggById module", () => {
     sandbox = sinon.createSandbox();
 
     UserStub = {
-      findByPk: sandbox.stub().resolves({ getData: () => fakeData }),
+      findOne: sandbox.stub().resolves({ getData: () => fakeData }),
       findAll: sandbox
         .stub()
         .resolves([
@@ -49,7 +49,7 @@ describe("getUserAggById module", () => {
     it("should return getData() with includes for single ID", async () => {
       const result = await getUserAggById(fakeId);
       expect(result).to.deep.equal(fakeData);
-      sinon.assert.calledOnce(UserStub.findByPk);
+      sinon.assert.calledOnce(UserStub.findOne);
       sinon.assert.calledOnce(UserStub.getCqrsJoins);
     });
 
@@ -64,7 +64,7 @@ describe("getUserAggById module", () => {
     });
 
     it("should return null if not found for single ID", async () => {
-      UserStub.findByPk.resolves(null);
+      UserStub.findOne.resolves(null);
       const result = await getUserAggById(fakeId);
       expect(result).to.equal(null);
     });
@@ -85,13 +85,13 @@ describe("getUserAggById module", () => {
     });
 
     it("should return undefined if getData returns undefined in single ID", async () => {
-      UserStub.findByPk.resolves({ getData: () => undefined });
+      UserStub.findOne.resolves({ getData: () => undefined });
       const result = await getUserAggById(fakeId);
       expect(result).to.be.undefined;
     });
 
-    it("should throw HttpServerError on unexpected error (findByPk)", async () => {
-      UserStub.findByPk.rejects(new Error("fail"));
+    it("should throw HttpServerError on unexpected error (findOne)", async () => {
+      UserStub.findOne.rejects(new Error("fail"));
       try {
         await getUserAggById(fakeId);
         throw new Error("Expected HttpServerError");

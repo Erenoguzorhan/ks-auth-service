@@ -29,15 +29,15 @@ class UpdatePasswordManager extends UserManager {
 
   parametersToJson(jsonObj) {
     super.parametersToJson(jsonObj);
+    jsonObj.userId = this.userId;
     jsonObj.oldPassword = this.oldPassword;
     jsonObj.newPassword = this.newPassword;
-    jsonObj.userId = this.userId;
   }
 
   readRestParameters(request) {
+    this.userId = request.params?.userId;
     this.oldPassword = request.body?.oldPassword;
     this.newPassword = request.body?.newPassword;
-    this.userId = request.params?.userId;
     this.requestData = request.body;
     this.queryData = request.query ?? {};
     const url = request.url;
@@ -45,10 +45,17 @@ class UpdatePasswordManager extends UserManager {
   }
 
   readGrpcParameters(request) {
+    this.userId = request.inputData.userId;
     this.oldPassword = request.inputData.oldPassword;
     this.newPassword = request.inputData.newPassword;
-    this.userId = request.inputData.userId;
     this.requestData = request.inputData;
+  }
+
+  readMcpParameters(request) {
+    this.userId = request.mcpParams.userId;
+    this.oldPassword = request.mcpParams.oldPassword;
+    this.newPassword = request.mcpParams.newPassword;
+    this.requestData = request.mcpParams;
   }
 
   async transformParameters() {
@@ -101,16 +108,16 @@ class UpdatePasswordManager extends UserManager {
   }
 
   checkParameters() {
+    if (this.userId == null) {
+      throw new BadRequestError("errMsg_userIdisRequired");
+    }
+
     if (this.oldPassword == null) {
       throw new BadRequestError("errMsg_oldPasswordisRequired");
     }
 
     if (this.newPassword == null) {
       throw new BadRequestError("errMsg_newPasswordisRequired");
-    }
-
-    if (this.userId == null) {
-      throw new BadRequestError("errMsg_userIdisRequired");
     }
 
     // ID

@@ -1,18 +1,13 @@
-const { getUserById } = require("dbLayer");
-const { User } = require("models");
+const { getUserById, getIdListOfUserByField } = require("dbLayer");
 const path = require("path");
 const fs = require("fs");
 const { ElasticIndexer } = require("serviceCommon");
-const { Op } = require("sequelize");
 
 const indexUserData = async () => {
   const userIndexer = new ElasticIndexer("user", { isSilent: true });
   console.log("Starting to update indexes for User");
 
-  const idListData = await User.findAll({
-    attributes: ["id"],
-  });
-  const idList = idListData ? idListData.map((item) => item.id) : [];
+  const idList = (await getIdListOfUserByField("isActive", true)) ?? [];
   const chunkSize = 500;
   let total = 0;
   for (let i = 0; i < idList.length; i += chunkSize) {
@@ -37,12 +32,6 @@ const syncElasticIndexData = async () => {
     console.log("User agregated data is indexed, total users:", dataCount);
   } catch (err) {
     console.log("Elastic Index Error When Syncing User data", err.toString());
-    hexaLogger.insertError(
-      "ElasticIndexInitError",
-      { function: "indexUserData" },
-      "syncElasticIndexData.js->indexUserData",
-      err,
-    );
   }
 
   const elapsedTime = new Date() - startTime;

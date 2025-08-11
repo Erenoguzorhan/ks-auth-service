@@ -29,15 +29,15 @@ class UpdateUserManager extends UserManager {
 
   parametersToJson(jsonObj) {
     super.parametersToJson(jsonObj);
+    jsonObj.userId = this.userId;
     jsonObj.fullname = this.fullname;
     jsonObj.avatar = this.avatar;
-    jsonObj.userId = this.userId;
   }
 
   readRestParameters(request) {
+    this.userId = request.params?.userId;
     this.fullname = request.body?.fullname;
     this.avatar = request.body?.avatar;
-    this.userId = request.params?.userId;
     this.requestData = request.body;
     this.queryData = request.query ?? {};
     const url = request.url;
@@ -45,10 +45,17 @@ class UpdateUserManager extends UserManager {
   }
 
   readGrpcParameters(request) {
+    this.userId = request.inputData.userId;
     this.fullname = request.inputData.fullname;
     this.avatar = request.inputData.avatar;
-    this.userId = request.inputData.userId;
     this.requestData = request.inputData;
+  }
+
+  readMcpParameters(request) {
+    this.userId = request.mcpParams.userId;
+    this.fullname = request.mcpParams.fullname;
+    this.avatar = request.mcpParams.avatar;
+    this.requestData = request.mcpParams;
   }
 
   async transformParameters() {}

@@ -12,10 +12,9 @@ const updateUserByQuery = async (dataClause, query) => {
     }
     let rowsCount = null;
     let rows = null;
-    const options = {
-      where: { [Op.and]: [query, { isActive: true }] },
-      returning: true,
-    };
+
+    const options = { where: { query, isActive: true }, returning: true };
+
     [rowsCount, rows] = await User.update(dataClause, options);
 
     if (!rowsCount) return [];

@@ -75,6 +75,16 @@ class RestController {
       );
     }
 
+    this[tenantCodename] = request.body[_tenantName];
+    if (!this[tenantCodename]) {
+      console.log(`Tenant codename not found in body: ${_tenantName}`);
+    } else {
+      console.log(
+        `Tenant codename found in body: ${_tenantName}`,
+        this[tenantCodename],
+      );
+    }
+
     this[tenantCodename] = request.query[_tenantName];
     if (!this[tenantCodename]) {
       console.log(`Tenant codename not found in query: ${_tenantName}`);
@@ -259,6 +269,14 @@ class RestController {
       },
       this.requestId,
     );
+    console.group();
+    console.log("    ");
+    console.log(">>>");
+    console.log(">>>");
+    console.log("------------------------------------------------------------");
+    console.log("RestRequestReceived", this._req.url, new Date().toISOString());
+    console.log("------------------------------------------------------------");
+    console.groupEnd();
   }
 
   async _logResponse() {
@@ -269,6 +287,15 @@ class RestController {
       this.response,
       this.requestId,
     );
+    console.group();
+    console.log("------------------------------------------------------------");
+    console.log(
+      "RestRequestResponded",
+      this._req.url,
+      new Date().toISOString(),
+    );
+    console.log("------------------------------------------------------------");
+    console.groupEnd();
   }
 
   async _logError(err) {
@@ -279,6 +306,22 @@ class RestController {
       err,
       this.requestId,
     );
+    console.group();
+    console.error(
+      "\x1b[31m",
+      "------------------------------------------------------------",
+    );
+    console.error(
+      "ErrorInRestRequest",
+      this._req.url,
+      new Date().toISOString(),
+    );
+    console.error("ErrorMessage:", err.message);
+    console.error(
+      "------------------------------------------------------------",
+      "\x1b[0m",
+    );
+    console.groupEnd();
   }
 
   async processRequest() {

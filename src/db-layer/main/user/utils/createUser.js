@@ -15,7 +15,7 @@ const indexDataToElastic = async (data) => {
 };
 
 const validateData = (data) => {
-  const requiredFields = [];
+  const requiredFields = ["email", "password", "fullname", "emailVerified"];
 
   requiredFields.forEach((field) => {
     if (data[field] === null || data[field] === undefined) {

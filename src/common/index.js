@@ -56,6 +56,7 @@ const { HexaLogTypes, hexaLogger } = require("./hexa-logger");
 const {
   mongoose,
   connectToMongoDb,
+  startMongoDb,
   closeMongoDbConnection,
 } = require("./hexa-mongo");
 
@@ -114,6 +115,7 @@ const sendSmptEmail = require("./send-smtp-mail");
 const {
   convertUserQueryToSequelizeQuery,
   convertUserQueryToElasticQuery,
+  convertUserQueryToMongoDbQuery,
 } = require("./queryBuilder");
 module.exports = {
   checkUserHasRightForObject: require("./permission"),
@@ -161,6 +163,7 @@ module.exports = {
   createHexCode,
   mongoose,
   connectToMongoDb,
+  startMongoDb,
   closeMongoDbConnection,
   hexaLogger,
   HexaLogTypes,
@@ -199,5 +202,6 @@ module.exports = {
   sendSmptEmail: require("./send-smtp-mail"),
   convertUserQueryToSequelizeQuery,
   convertUserQueryToElasticQuery,
+  convertUserQueryToMongoDbQuery,
   ...require("./imageUtils"),
 };

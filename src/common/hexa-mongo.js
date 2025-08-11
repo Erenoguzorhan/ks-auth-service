@@ -2,35 +2,50 @@ const mongoose = require("mongoose");
 
 const serviceName = process.env.SERVICE_CODENAME || "hexa-test";
 
-let mongoMemoryServer = null;
-
 mongoose.set("strictQuery", true);
 
 const closeMongoDbConnection = async () => {
-  console.log("Disconnecting MongoDb...");
+  console.log("🔌 Disconnecting MongoDb...");
   await mongoose.connection.close();
 };
 
-const connectToMongoDb = async (mongoUri) => {
-  let uri = mongoUri;
-
-  if (mongoUri === undefined || !mongoUri) {
-    uri =
-      (process.env.MONGO_URI || "mongodb://localhost:27017") +
-      "/" +
-      serviceName;
-  }
+const connectToMongoDb = async () => {
+  let uri = "";
 
   try {
-    mongoose.mongoUri = uri;
-    await mongoose.connect(mongoose.mongoUri, {});
-    console.log("Connected to MongoDb:", mongoose.mongoUri);
+    const dbUser = process.env.MONGODB_USER;
+    const dbPass = process.env.MONGODB_PASSWORD;
+    const dbHost = process.env.MONGODB_HOST;
+    const dbPort = process.env.MONGODB_PORT;
+
+    uri = `mongodb://${dbHost}:${dbPort}/${serviceName}?retryWrites=true&w=majority`;
+
+    await mongoose.connect(uri, {
+      authSource: "admin",
+      user: dbUser,
+      pass: dbPass,
+    });
+    console.log("✅ Connected to MongoDb:", uri);
     return null;
   } catch (err) {
-    console.log("Can not connect to MongoDb:", mongoose.mongoUri);
-    console.log(err);
+    console.log("❌ Can not connect to MongoDb:", uri);
     return err;
   }
 };
 
-module.exports = { mongoose, connectToMongoDb, closeMongoDbConnection };
+const startMongoDb = async () => {
+  const err = await connectToMongoDb();
+
+  if (err) {
+    console.log(
+      "❌ MongoDB connection failed, service will continue without database",
+    );
+  }
+};
+
+module.exports = {
+  mongoose,
+  connectToMongoDb,
+  startMongoDb,
+  closeMongoDbConnection,
+};

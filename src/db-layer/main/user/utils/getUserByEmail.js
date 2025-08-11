@@ -11,7 +11,13 @@ const { Op } = require("sequelize");
 
 const getUserByEmail = async (email) => {
   try {
-    const user = await User.findOne({ where: { email: email } });
+    const user = await User.findOne({
+      where: {
+        email: email,
+        isActive: true,
+      },
+    });
+
     if (!user) {
       return null;
     }

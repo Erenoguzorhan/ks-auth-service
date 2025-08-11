@@ -13,10 +13,10 @@ const {
 } = require("common");
 const { dbUpdateUserrole } = require("dbLayer");
 
-class UpdateUserroleManager extends UserManager {
+class UpdateUserRoleManager extends UserManager {
   constructor(request, controllerType) {
     super(request, {
-      name: "updateUserrole",
+      name: "updateUserRole",
       controllerType: controllerType,
       pagination: false,
       crudType: "update",
@@ -29,13 +29,13 @@ class UpdateUserroleManager extends UserManager {
 
   parametersToJson(jsonObj) {
     super.parametersToJson(jsonObj);
-    jsonObj.roleId = this.roleId;
     jsonObj.userId = this.userId;
+    jsonObj.roleId = this.roleId;
   }
 
   readRestParameters(request) {
-    this.roleId = request.body?.roleId;
     this.userId = request.params?.userId;
+    this.roleId = request.body?.roleId;
     this.requestData = request.body;
     this.queryData = request.query ?? {};
     const url = request.url;
@@ -43,9 +43,15 @@ class UpdateUserroleManager extends UserManager {
   }
 
   readGrpcParameters(request) {
-    this.roleId = request.inputData.roleId;
     this.userId = request.inputData.userId;
+    this.roleId = request.inputData.roleId;
     this.requestData = request.inputData;
+  }
+
+  readMcpParameters(request) {
+    this.userId = request.mcpParams.userId;
+    this.roleId = request.mcpParams.roleId;
+    this.requestData = request.mcpParams;
   }
 
   async transformParameters() {}
@@ -61,12 +67,12 @@ class UpdateUserroleManager extends UserManager {
   }
 
   checkParameters() {
-    if (this.roleId == null) {
-      throw new BadRequestError("errMsg_roleIdisRequired");
-    }
-
     if (this.userId == null) {
       throw new BadRequestError("errMsg_userIdisRequired");
+    }
+
+    if (this.roleId == null) {
+      throw new BadRequestError("errMsg_roleIdisRequired");
     }
 
     // ID
@@ -161,4 +167,4 @@ class UpdateUserroleManager extends UserManager {
   }
 }
 
-module.exports = UpdateUserroleManager;
+module.exports = UpdateUserRoleManager;

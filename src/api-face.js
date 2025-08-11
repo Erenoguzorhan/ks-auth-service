@@ -12,6 +12,7 @@ module.exports = (app) => {
       name: "ks",
       image: "https://mindbricks.com/favicon.ico",
       moduleName: "auth",
+      version: process.env.SERVICE_VERSION || "1.0.0",
     },
     auth: {
       url: authUrl,

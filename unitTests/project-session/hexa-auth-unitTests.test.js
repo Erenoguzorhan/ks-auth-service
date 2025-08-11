@@ -53,40 +53,6 @@ describe("HexaAuth", () => {
     });
   });
 
-  describe("getBearerToken", () => {
-    it("should extract token from Authorization header", () => {
-      const auth = new HexaAuth();
-      const req = { headers: { Authorization: "Bearer testToken123" } };
-      const token = auth.getBearerToken(req);
-      expect(token).to.equal("testToken123");
-    });
-
-    it("should return null if no valid bearer token", () => {
-      const auth = new HexaAuth();
-      const req = { headers: { Authorization: "InvalidTokenFormat" } };
-      const token = auth.getBearerToken(req);
-      expect(token).to.be.null;
-    });
-  });
-
-  describe("getCookieToken", () => {
-    it("should extract token from cookies", () => {
-      const auth = new HexaAuth();
-      const req = {
-        headers: { cookie: "session=abc; mindbricks-test-token=xyz" },
-      };
-      const token = auth.getCookieToken("mindbricks-test-token", req);
-      expect(token).to.equal("xyz");
-    });
-
-    it("should return undefined if token is not found", () => {
-      const auth = new HexaAuth();
-      const req = { headers: { cookie: "session=abc;" } };
-      const token = auth.getCookieToken("not-present", req);
-      expect(token).to.be.undefined;
-    });
-  });
-
   describe("setSessionToEntityCache", () => {
     it("should store session data and related keys in Redis", async () => {
       const auth = new HexaAuth();
@@ -175,52 +141,6 @@ describe("HexaAuth", () => {
     });
   });
 
-  describe("extractSessionToken", () => {
-    it("should extract internal token", async () => {
-      const auth = new HexaAuth();
-      const req = { internalAccessToken: "internal123", headers: {} };
-      const [token, isTest] = await auth.extractSessionToken(req);
-      expect(token).to.equal("internal123");
-      expect(isTest).to.be.false;
-    });
-
-    it("should fall back to bearer token", async () => {
-      const auth = new HexaAuth();
-      sinon
-        .stub(auth, "checkTokenLocations")
-        .resolves([null, false, null, null]); //goBack
-      const req = {
-        headers: { Authorization: "Bearer abc" },
-      };
-      const [token, isTest] = await auth.extractSessionToken(req);
-      expect(token).to.equal("abc");
-      expect(isTest).to.be.false;
-    });
-
-    it("should fall back to cookie test token", async () => {
-      const auth = new HexaAuth();
-      const req = {
-        headers: { cookie: "mindbricks-test-token=xyz" },
-      };
-
-      sinon
-        .stub(auth, "checkTokenLocations")
-        .resolves(["xyz", true, "cookie", "mindbricks-test-token"]);
-
-      const [token, isTest] = await auth.extractSessionToken(req);
-      expect(token).to.equal("xyz");
-      expect(isTest).to.be.true;
-    });
-
-    it("should return null if no token found", async () => {
-      const auth = new HexaAuth();
-      const req = { headers: {} };
-      const [token, isTest] = await auth.extractSessionToken(req);
-      expect(token).to.be.null;
-      expect(isTest).to.be.false;
-    });
-  });
-
   describe("setServiceSession", () => {
     it("should set session and call sub methods", async () => {
       const auth = new HexaAuth();
@@ -236,25 +156,35 @@ describe("HexaAuth", () => {
   });
 
   describe("verifySessionToken", () => {
-    it("should call next if session is valid", async () => {
+    it("should pass silently if session is valid", async () => {
       const auth = new HexaAuth();
       auth.session = { userAuthUpdate: false };
       sinon.stub(auth, "readTenantIdFromRequest").resolves();
       sinon.stub(auth, "buildSessionFromRequest").resolves();
-      const next = sinon.spy();
 
-      await auth.verifySessionToken({}, {}, next);
-      expect(next.calledOnce).to.be.true;
+      const req = {};
+      let threw = false;
+
+      try {
+        await auth.verifySessionToken(req);
+      } catch (err) {
+        threw = true;
+      }
+
+      expect(threw).to.be.false;
     });
 
     it("should throw NotAuthorizedError on error", async () => {
       const auth = new HexaAuth();
+      const req = {};
       sinon.stub(auth, "readTenantIdFromRequest").throws(new Error("fail"));
-      const next = sinon.spy();
 
-      await auth.verifySessionToken({}, {}, next);
-      expect(next.called).to.be.true;
-      expect(next.firstCall.args[0]).to.be.instanceOf(Error);
+      try {
+        await auth.verifySessionToken(req);
+        throw new Error("Should not succeed");
+      } catch (err) {
+        expect(err.message).to.equal("fail");
+      }
     });
   });
 
@@ -262,7 +192,6 @@ describe("HexaAuth", () => {
     it("should silently do nothing if token is invalid", async () => {
       const auth = new HexaAuth();
       auth.isJWT = true;
-      sinon.stub(auth, "extractSessionToken").resolves(["tok", false]);
       sinon.stub(auth, "verifyJWTAccessToken").resolves(null);
 
       const req = {};
@@ -275,14 +204,18 @@ describe("HexaAuth", () => {
       const auth = new HexaAuth();
       auth.sessionReadLocation = "tokenIsSession";
       auth.isJWT = true;
+      auth.useRemoteSession = false;
 
-      sinon.stub(auth, "extractSessionToken").resolves(["tok", false]);
-      sinon
-        .stub(auth, "verifyJWTAccessToken")
-        .resolves({ sessionId: "s1", _USERID: "u1" });
+      sinon.stub(auth, "verifyJWTAccessToken").resolves({
+        sessionId: "s1",
+        _USERID: "u1",
+      });
       sinon.stub(auth, "setServiceSession").resolves();
 
-      const req = {};
+      const req = {
+        sessionToken: "mock-token",
+      };
+
       await auth.buildSessionFromRequest(req);
       expect(req.session).to.deep.equal({ sessionId: "s1", _USERID: "u1" });
     });

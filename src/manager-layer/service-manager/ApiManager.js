@@ -46,6 +46,9 @@ class ApiManager {
       case "grpc":
         this.readGrpcParameters(request);
         break;
+      case "mcp":
+        this.readMcpParameters(request);
+        break;
       case "socket":
         this.readSocketParameters(request);
         break;
@@ -58,6 +61,7 @@ class ApiManager {
   readRestParameters(request) {}
   readKafkaParameters(request) {}
   readGrpcParameters(request) {}
+  readMcpParameters(request) {}
   readSocketParameters(request) {}
   readCronParameters(request) {}
   async readRedisParameters() {}

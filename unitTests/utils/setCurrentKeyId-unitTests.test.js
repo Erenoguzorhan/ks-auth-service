@@ -35,16 +35,16 @@ describe("setCurrentKeyId", () => {
     sinon.restore();
   });
 
-  it("should set global.currentKeyId to 'dev' if NODE_ENV is not 'prod'", async () => {
-    process.env.NODE_ENV = "development";
+  it("should set global.currentKeyId to 'dev' if SERVICE_CONFIG is not 'prod'", async () => {
+    process.env.SERVICE_CONFIG = "development";
 
     await setCurrentKeyId();
 
     expect(global.currentKeyId).to.equal("dev");
   });
 
-  it("should set global.currentKeyId from file if it exists and NODE_ENV is 'prod'", async () => {
-    process.env.NODE_ENV = "prod";
+  it("should set global.currentKeyId from file if it exists and SERVICE_CONFIG is 'prod'", async () => {
+    process.env.SERVICE_CONFIG = "prod";
     existsSyncStub.returns(true);
     readFileSyncStub.returns("key123");
 
@@ -57,7 +57,7 @@ describe("setCurrentKeyId", () => {
   });
 
   it("should set global.currentKeyId to null and log if file does not exist", async () => {
-    process.env.NODE_ENV = "prod";
+    process.env.SERVICE_CONFIG = "prod";
     existsSyncStub.returns(false);
 
     await setCurrentKeyId();
@@ -66,7 +66,7 @@ describe("setCurrentKeyId", () => {
   });
 
   it("should handle exceptions gracefully", async () => {
-    process.env.NODE_ENV = "prod";
+    process.env.SERVICE_CONFIG = "prod";
     existsSyncStub.throws(new Error("fail"));
 
     await setCurrentKeyId();
@@ -75,7 +75,7 @@ describe("setCurrentKeyId", () => {
   });
 
   it("should set global.currentKeyId to empty string if file is empty", async () => {
-    process.env.NODE_ENV = "prod";
+    process.env.SERVICE_CONFIG = "prod";
     existsSyncStub.returns(true);
     readFileSyncStub.returns(""); // empty file
 

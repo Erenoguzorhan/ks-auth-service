@@ -114,7 +114,6 @@ const errorHandler = (err, req, res, next) => {
   let location = null;
 
   let response = null;
-  console.log("Error: ", err);
 
   if (err instanceof AppError) {
     status = err.status;
@@ -155,7 +154,6 @@ const errorHandler = (err, req, res, next) => {
     } else if (err.detail) {
       logObject.detail = err.detail;
     }
-    console.log("loggin error to hexaLogger");
     hexaLogger.insertError(
       "HttpError",
       { status: status },

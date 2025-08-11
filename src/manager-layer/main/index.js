@@ -4,7 +4,7 @@ module.exports = {
   RegisterUserManager: require("./user/register-user"),
   UpdateUserManager: require("./user/update-user"),
   DeleteUserManager: require("./user/delete-user"),
-  UpdateUserroleManager: require("./user/update-userrole"),
+  UpdateUserRoleManager: require("./user/update-userrole"),
   UpdatePasswordManager: require("./user/update-password"),
   GetUserManager: require("./user/get-user"),
   ListUsersManager: require("./user/list-users"),

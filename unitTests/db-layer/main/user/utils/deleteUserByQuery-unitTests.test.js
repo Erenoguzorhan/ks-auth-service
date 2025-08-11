@@ -59,7 +59,7 @@ describe("deleteUserByQuery module", () => {
         UserStub.update,
         { isActive: false },
         {
-          where: { query, isActive: true },
+          where: { clientId: "abc123", isActive: true },
           returning: true,
         },
       );

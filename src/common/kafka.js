@@ -11,6 +11,8 @@ let kafkaClient = null;
 const consumers = [];
 
 const sendMessageToKafka = async (kafkaTopic, data) => {
+  if (process.env.NODE_ENV == "development")
+    return [{ message: "Event publish is omitted in development" }];
   try {
     const sResult = kafkaProducer
       ? await kafkaProducer.send({

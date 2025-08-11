@@ -56,9 +56,16 @@ describe("updateUserByQuery module", () => {
         { id: "2", status: "archived" },
       ]);
 
-      sinon.assert.calledOnceWithExactly(UserStub.update, fakeDataClause, {
-        where: { query: fakeQuery, isActive: true },
-        returning: true,
+      sinon.assert.calledOnce(UserStub.update);
+
+      const [calledDataClause, calledOptions] = UserStub.update.firstCall.args;
+
+      expect(calledDataClause).to.deep.equal(fakeDataClause);
+      expect(calledOptions.returning).to.be.true;
+
+      expect(calledOptions.where).to.deep.equal({
+        query: fakeQuery,
+        isActive: true,
       });
     });
 

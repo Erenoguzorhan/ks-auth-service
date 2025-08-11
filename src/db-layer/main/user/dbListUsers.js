@@ -21,6 +21,10 @@ class DbListUsersCommand extends DBGetListSequelizeCommand {
     super.initOwnership(input);
   }
 
+  // should i add this here?
+
+  // ask about this should i rename the whereClause to dataClause???
+
   async transposeResult() {
     for (const user of this.dbData.items) {
       // tarnspose dbData item

@@ -2,7 +2,7 @@ const { expect } = require("chai");
 const sinon = require("sinon");
 const proxyquire = require("proxyquire");
 
-describe("UpdateUserrole", () => {
+describe("UpdateUserRole", () => {
   let ControllerClass;
   let req;
 
@@ -35,7 +35,7 @@ describe("UpdateUserrole", () => {
 
   it("should initialize controller with correct base properties", () => {
     const instance = new ControllerClass(req, "rest");
-    expect(instance.options.name).to.equal("updateUserrole");
+    expect(instance.options.name).to.equal("updateUserRole");
     expect(instance.options.controllerType).to.equal("rest");
     expect(instance.options.crudType).to.equal("update");
     expect(instance.dataName).to.equal("user");

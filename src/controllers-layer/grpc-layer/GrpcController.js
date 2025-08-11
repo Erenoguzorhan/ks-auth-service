@@ -37,7 +37,7 @@ class GrpcController {
     };
     this.startTime = Date.now();
     this.responseType = "single";
-    this.responseFormt = "dataItem";
+    this.responseFormat = "dataItem";
   }
 
   async init() {
@@ -99,7 +99,7 @@ class GrpcController {
       { function: this.name },
       `${this.routeName}.js->${this.name}`,
       err,
-      this.requestId,
+      this.request.requestId,
     );
   }
 
@@ -109,7 +109,7 @@ class GrpcController {
       { function: this.name },
       `${this.routeName}.js->${this.name}`,
       this.request,
-      this.requestId,
+      this.request.requestId,
     );
   }
 
@@ -119,7 +119,7 @@ class GrpcController {
       { function: this.name },
       `${this.routeName}.js->${this.name}`,
       this.response,
-      this.requestId,
+      this.request.requestId,
     );
   }
 
@@ -129,13 +129,13 @@ class GrpcController {
       { function: this.name, err: err.message },
       `${this.routeName}.js->${this.name}`,
       err,
-      this.requestId,
+      this.request.requestId,
     );
   }
 
   _createMetadata() {
     const metadata = new grpc.Metadata();
-    metadata.set("requestId", this.requestId);
+    metadata.set("requestId", this.request.requestId);
     metadata.set("processingTime", (Date.now() - this.startTime).toString());
     metadata.set("endpoint", this._call.call.handler.path);
     return metadata;

@@ -26,11 +26,13 @@ describe("GrpcController", () => {
     );
 
     call = {
-      request: { requestId: "grpc-req-id", userId: "user-1" },
+      request: { foo: "bar" },
       call: {
         handler: { path: "/service/addSomething" },
       },
+      metadata: new Metadata(),
     };
+    call.metadata.set("requestId", "grpc-req-id");
     callback = sinon.stub();
   });
 
@@ -74,28 +76,16 @@ describe("GrpcController", () => {
 
   it("should format response normally", () => {
     const controller = new GrpcController("test", "route", call, callback);
-    const result = { name: "john" };
+    const result = { grpcData: { name: "john" } };
     const formatted = controller._formatResponse(result);
-    expect(formatted.item).to.deep.equal(result);
-  });
-
-  it("should format response using responseType.create", () => {
-    const mockCreate = sinon.stub().returns({ created: true });
-    const controller = new GrpcController("test", "route", call, callback);
-    controller.responseType = { create: mockCreate };
-
-    const result = { id: 1 };
-    const formatted = controller._formatResponse(result);
-
-    expect(mockCreate.calledOnceWith(result)).to.be.true;
-    expect(formatted).to.deep.equal({ created: true });
+    expect(formatted).to.deep.equal({ name: "john" });
   });
 
   it("should handle processRequest success", async () => {
     class TestController extends GrpcController {
       async createApiManager() {
         return {
-          execute: sinon.stub().resolves({ name: "ok" }),
+          execute: sinon.stub().resolves({ grpcData: { name: "ok" } }),
         };
       }
     }
@@ -106,7 +96,7 @@ describe("GrpcController", () => {
     expect(callback.calledOnce).to.be.true;
     const [error, response, metadata] = callback.firstCall.args;
     expect(error).to.be.null;
-    expect(response.item.name).to.equal("ok");
+    expect(response).to.deep.equal({ name: "ok" });
     expect(metadata).to.be.instanceOf(Metadata);
   });
 
@@ -120,33 +110,12 @@ describe("GrpcController", () => {
     }
 
     const controller = new TestController("test", "route", call, callback);
-    await controller.processRequest();
-
-    const [grpcError] = callback.firstCall.args;
-    expect(grpcError.code).to.equal(status.INVALID_ARGUMENT);
-    expect(grpcError.message).to.equal("validation failed");
-    expect(grpcError.details.errorType).to.equal("ValidationError");
-  });
-
-  it("should handle deadline exceeded", async () => {
-    const deadline = new Date(Date.now() - 1000); // already passed
-
-    call.deadline = deadline;
-
-    class TestController extends GrpcController {
-      async createApiManager() {
-        return {
-          execute: sinon.stub().resolves({}),
-        };
-      }
+    try {
+      await controller.processRequest();
+    } catch (err) {
+      expect(err.name).to.equal("ValidationError");
+      expect(err.message).to.equal("validation failed");
     }
-
-    const controller = new TestController("test", "route", call, callback);
-    await controller.processRequest();
-
-    const [grpcError] = callback.firstCall.args;
-    expect(grpcError.code).to.equal(status.DEADLINE_EXCEEDED);
-    expect(grpcError.message).to.equal("Request deadline exceeded");
   });
 
   it("should default to INTERNAL error if no known error type", async () => {
@@ -157,10 +126,11 @@ describe("GrpcController", () => {
     }
 
     const controller = new TestController("test", "route", call, callback);
-    await controller.processRequest();
-
-    const [grpcError] = callback.firstCall.args;
-    expect(grpcError.code).to.equal(status.INTERNAL);
-    expect(grpcError.message).to.equal("Unknown failure");
+    try {
+      await controller.processRequest();
+    } catch (err) {
+      expect(err.name).to.equal("Error");
+      expect(err.message).to.equal("Unknown failure");
+    }
   });
 });

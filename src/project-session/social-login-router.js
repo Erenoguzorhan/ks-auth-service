@@ -16,7 +16,7 @@ router.get("/auth/social-login-redirect", (req, res) => {
   const stateStr = Buffer.from(req.query.state, "base64").toString();
   const state = JSON.parse(stateStr); // contains redirect with tenant and csrf token if needed
   console.log("State from  Social Auth:", state);
-  res.redirect(state.redirect + req.queryString ? `?${req.queryString}` : "");
+  res.redirect(state.redirect + (req.queryString ? `?${req.queryString}` : ""));
 });
 
 router.get("/social-login-demo", (req, res) => {

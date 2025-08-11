@@ -1,3 +1,4 @@
+//ask about this no other option other than softdelete
 const {
   HttpServerError,
   BadRequestError,
@@ -14,12 +15,13 @@ const deleteUserById = async (id) => {
       id = id.id;
     }
     if (!id)
-      throw new BadRequestError("ID is required in utility update function");
+      throw new BadRequestError("ID is required in utility delete function");
+
     const existingDoc = await User.findOne({ where: { id, isActive: true } });
     if (!existingDoc) {
       throw new NotFoundError(`Record with ID ${id} not found.`);
     }
-    dataClause = { isActive: false };
+    const dataClause = { isActive: false };
     await existingDoc.update(dataClause);
 
     const elasticIndexer = new ElasticIndexer("user");
@@ -28,7 +30,7 @@ const deleteUserById = async (id) => {
     return existingDoc.getData();
   } catch (err) {
     throw new HttpServerError(
-      "An unexpected error occurred during the update operation.",
+      "An unexpected error occurred during the delete operation.",
       err,
     );
   }

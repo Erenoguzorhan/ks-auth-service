@@ -11,7 +11,11 @@ const getUserByQuery = async (query) => {
         "Invalid query provided. Query must be an object.",
       );
     }
-    const user = await User.findOne({ where: query });
+
+    const user = await User.findOne({
+      where: { ...query, isActive: true },
+    });
+
     if (!user) return null;
     return user.getData();
   } catch (err) {

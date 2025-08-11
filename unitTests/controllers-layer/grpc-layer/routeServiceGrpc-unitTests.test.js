@@ -22,12 +22,13 @@ describe("RegisterUserGrpcController", () => {
         managers: {
           RegisterUserManager: RegisterUserManagerStub,
         },
-        "../../../src/controllers-layer/grpc-layer/GrpcController": class {
+        "../../../src/controllers-layer/grpc-layer/AuthServiceGrpcController": class {
           constructor(name, routeName, _call, _callback) {
             this.name = name;
             this.routeName = routeName;
             this._call = _call;
             this._callback = _callback;
+            this.request = _call.request;
             this.processRequest = processRequestStub;
           }
         },
@@ -77,14 +78,16 @@ describe("RegisterUserGrpcController", () => {
         "../../../src/controllers-layer/grpc-layer/register-user",
         {
           managers: { RegisterUserManager: RegisterUserManagerStub },
-          "../../../src/controllers-layer/grpc-layer/GrpcController":
+          "../../../src/controllers-layer/grpc-layer/AuthServiceGrpcController":
             BrokenController,
         },
       ));
 
       await registerUser(call, callback);
 
-      expect(callback.calledOnceWith(error)).to.be.true;
+      expect(callback.calledOnce).to.be.true;
+      const [grpcError] = callback.firstCall.args;
+      expect(grpcError.message).to.equal("Boom");
     });
   });
 });

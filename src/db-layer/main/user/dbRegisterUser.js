@@ -51,6 +51,10 @@ class DbRegisterUserCommand extends DBCreateSequelizeCommand {
     await elasticIndexer.indexData(dbData);
   }
 
+  // should i add hooksDbLayer here?
+
+  // ask about this should i rename the whereClause to dataClause???
+
   async create_childs() {}
 
   async transposeResult() {

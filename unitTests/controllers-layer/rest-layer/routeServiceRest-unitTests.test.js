@@ -33,7 +33,7 @@ describe("RegisterUserRestController", () => {
         managers: {
           RegisterUserManager: RegisterUserManagerStub,
         },
-        "../../RestController": class {
+        "../../AuthServiceRestController": class {
           constructor(name, routeName, _req, _res, _next) {
             this.name = name;
             this.routeName = routeName;

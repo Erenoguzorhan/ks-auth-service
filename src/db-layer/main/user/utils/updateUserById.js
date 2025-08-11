@@ -32,10 +32,13 @@ const updateUserById = async (id, dataClause) => {
       throw new BadRequestError("ID is required in utility update function");
 
     const existingDoc = await User.findOne({ where: { id, isActive: true } });
+
     if (!existingDoc) {
       throw new NotFoundError(`Record with ID ${id} not found.`);
     }
+
     const options = { where: { id, isActive: true }, returning: true };
+
     const [rowsCount, [dbDoc]] = await User.update(dataClause, options);
     if (!dbDoc) {
       throw new NotFoundError("Record not found for update.");

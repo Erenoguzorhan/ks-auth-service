@@ -2,7 +2,6 @@ const { HttpServerError, NotFoundError, BadRequestError } = require("common");
 
 const { User } = require("models");
 const { Op } = require("sequelize");
-const { hexaLogger } = require("common");
 
 const getIdListOfUserByField = async (fieldName, fieldValue, isArray) => {
   try {
@@ -47,13 +46,6 @@ const getIdListOfUserByField = async (fieldName, fieldValue, isArray) => {
     userIdList = userIdList.map((item) => item.id);
     return userIdList;
   } catch (err) {
-    hexaLogger.insertError(
-      "DatabaseError",
-      { function: "getIdListOfUserByField", fieldValue: fieldValue },
-      "getIdListOfUserByField.js->getIdListOfUserByField",
-      err,
-      null,
-    );
     throw new HttpServerError(
       "errMsg_dbErrorWhenRequestingUserIdListByField",
       err,

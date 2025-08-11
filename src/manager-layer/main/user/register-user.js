@@ -61,6 +61,16 @@ class RegisterUserManager extends UserManager {
     this.requestData = request.inputData;
   }
 
+  readMcpParameters(request) {
+    this.avatar = request.mcpParams.avatar;
+    this.socialCode = request.mcpParams.socialCode;
+    this.password = request.mcpParams.password;
+    this.fullname = request.mcpParams.fullname;
+    this.email = request.mcpParams.email;
+    this.id = request.mcpParams?.id;
+    this.requestData = request.mcpParams;
+  }
+
   async readRedisParameters() {
     this.socialProfile = this.socialCode
       ? await getRedisData(this.socialCode)

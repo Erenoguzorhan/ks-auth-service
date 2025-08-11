@@ -6,14 +6,14 @@ class UserEntityCache extends EntityCache {
   }
 
   async getUserById(userId) {
-    result = await getEntityFromCache(userId);
+    const result = await getEntityFromCache(userId);
     return result;
   }
 
   async getUsers(input) {
     const query = {};
 
-    result = await selectEntityFromCache(query);
+    const result = await selectEntityFromCache(query);
     return result;
   }
 }

@@ -224,9 +224,9 @@ _User Resource Properties_
 | Name | Type | Required | Default | Definition |
 | ---- | ---- | -------- | ------- | ---------- |
 | **email** | String | | | _ A string value to represent the user&#39;s email._ |
-| **password** | String | | | _ A string value to represent the user&#39;s password as hashed._ |
+| **password** | String | | | _ A string value to represent the user&#39;s password. It will be stored as hashed._ |
 | **fullname** | String | | | _A string value to represent the fullname of the user_ |
-| **avatar** | String | | | _The avatar icon of the user._ |
+| **avatar** | String | | | _The avatar url of the user. A random avatar will be generated if not provided_ |
 | **emailVerified** | Boolean | | | _A boolean value to represent the email verification status of the user._ |
 
 ## Crud Routes
@@ -305,9 +305,9 @@ The updateUser api has got 3 parameters
 
 | Parameter | Type   | Required | Population             |
 | --------- | ------ | -------- | ---------------------- |
+| userId    | ID     | true     | request.params?.userId |
 | fullname  | String | false    | request.body?.fullname |
 | avatar    | String | false    | request.body?.avatar   |
-| userId    | ID     | true     | request.params?.userId |
 
 To access the api you can use the **REST** controller with the path **PATCH /users/:userId**
 
@@ -410,8 +410,8 @@ The updateUserRole api has got 2 parameters
 
 | Parameter | Type   | Required | Population             |
 | --------- | ------ | -------- | ---------------------- |
-| roleId    | String | true     | request.body?.roleId   |
 | userId    | ID     | true     | request.params?.userId |
+| roleId    | String | true     | request.body?.roleId   |
 
 To access the route the session should validated across these validations.
 
@@ -482,9 +482,9 @@ The updatePassword api has got 3 parameters
 
 | Parameter   | Type   | Required | Population                |
 | ----------- | ------ | -------- | ------------------------- |
+| userId      | ID     | true     | request.params?.userId    |
 | oldPassword | String | true     | request.body?.oldPassword |
 | newPassword | String | true     | request.body?.newPassword |
-| userId      | ID     | true     | request.params?.userId    |
 
 To access the route the session should validated across these validations.
 

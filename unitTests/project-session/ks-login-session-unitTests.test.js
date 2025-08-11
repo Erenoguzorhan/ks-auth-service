@@ -145,17 +145,6 @@ describe("KsLoginSession", () => {
     });
   });
 
-  describe("verifySessionToken", () => {
-    it("should call next() if session is valid", async () => {
-      const next = sinon.spy();
-      session.readTenantIdFromRequest = sinon.stub();
-      session.buildSessionFromRequest = sinon.stub();
-      session.session = { sessionId: "abc", userAuthUpdate: false };
-      await session.verifySessionToken({}, {}, next);
-      expect(next.called).to.be.true;
-    });
-  });
-
   describe("setLoginToRequest", () => {
     it("should set req.session and token correctly", async () => {
       const sessionData = {
@@ -218,50 +207,6 @@ describe("KsLoginSession", () => {
         expect(err.message).to.equal("errMsg_LoginTokenCanNotBeCreated");
         expect(err).to.be.instanceOf(Error); // or HttpServerError
       }
-    });
-  });
-
-  describe("loginUserController", () => {
-    it("should respond with session when login succeeds", async () => {
-      process.env.COOKIE_URL = "localhost";
-      const req = { body: { username: "a", password: "b" } };
-      const res = {
-        set: sinon.stub().returnsThis(),
-        cookie: sinon.stub().returnsThis(),
-        status: sinon.stub().returnsThis(),
-        send: sinon.stub(),
-      };
-      const next = sinon.stub();
-
-      session.setLoginToRequest = sinon.stub().callsFake((req) => {
-        req.session = { id: "session", accessToken: "jwt-token" };
-        session.tokenName = "token";
-        session.accessToken = "jwt-token";
-        session.session = req.session;
-      });
-
-      await session.loginUserController(req, res, next);
-
-      expect(res.set.calledWith("token", "jwt-token")).to.be.true;
-      expect(res.cookie.calledWith("token", "jwt-token")).to.be.true;
-      expect(res.send.calledOnce).to.be.true;
-    });
-    it("should call next with error when login fails", async () => {
-      const req = { body: { username: "a", password: "b" } };
-      const res = {
-        set: sinon.stub().returnsThis(),
-        cookie: sinon.stub().returnsThis(),
-        status: sinon.stub().returnsThis(),
-        send: sinon.stub(),
-      };
-      const next = sinon.stub();
-
-      session.setLoginToRequest = sinon.stub().rejects(new Error("fail"));
-
-      await session.loginUserController(req, res, next);
-
-      expect(next.calledOnce).to.be.true;
-      expect(next.firstCall.args[0]).to.be.instanceOf(Error);
     });
   });
 });

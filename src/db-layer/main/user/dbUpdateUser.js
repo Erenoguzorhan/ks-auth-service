@@ -9,7 +9,6 @@ const {
 const { User } = require("models");
 const { Op } = require("sequelize");
 const { sequelize } = require("common");
-const { hexaLogger } = require("common");
 
 const { DBUpdateSequelizeCommand } = require("dbCommand");
 
@@ -20,6 +19,7 @@ const { ElasticIndexer } = require("serviceCommon");
 const getUserById = require("./utils/getUserById");
 
 //not
+//should i ask this here? is &&false intentionally added?
 
 class DbUpdateUserCommand extends DBUpdateSequelizeCommand {
   constructor(input) {
@@ -65,6 +65,8 @@ class DbUpdateUserCommand extends DBUpdateSequelizeCommand {
     const dbData = await getUserById(this.dbData.id);
     await elasticIndexer.indexData(dbData);
   }
+
+  // ask about this should i rename the whereClause to dataClause???
 
   async setCalculatedFieldsAfterInstance(data) {
     const input = this.input;

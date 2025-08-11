@@ -1,10 +1,10 @@
-const { UpdateUserroleManager } = require("managers");
+const { UpdateUserRoleManager } = require("managers");
 const AuthServiceGrpcController = require("./AuthServiceGrpcController");
 const { status } = require("@grpc/grpc-js");
 
-class UpdateUserroleGrpcController extends AuthServiceGrpcController {
+class UpdateUserRoleGrpcController extends AuthServiceGrpcController {
   constructor(call, callback) {
-    super("updateUserrole", "updateuserrole", call, callback);
+    super("updateUserRole", "updateuserrole", call, callback);
     this.crudType = "update";
     this.dataName = "user";
     this.responseFormat = "dataItem";
@@ -12,13 +12,13 @@ class UpdateUserroleGrpcController extends AuthServiceGrpcController {
   }
 
   async createApiManager() {
-    return new UpdateUserroleManager(this.request, "grpc");
+    return new UpdateUserRoleManager(this.request, "grpc");
   }
 }
 
-const updateUserrole = async (call, callback) => {
+const updateUserRole = async (call, callback) => {
   try {
-    const controller = new UpdateUserroleGrpcController(call, callback);
+    const controller = new UpdateUserRoleGrpcController(call, callback);
     await controller.processRequest();
   } catch (error) {
     const grpcError = {
@@ -31,4 +31,4 @@ const updateUserrole = async (call, callback) => {
   }
 };
 
-module.exports = updateUserrole;
+module.exports = updateUserRole;

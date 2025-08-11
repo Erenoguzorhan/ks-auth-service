@@ -10,9 +10,16 @@ const getUserById = async (userId) => {
       ? await User.findAll({
           where: {
             id: { [Op.in]: userId },
+            isActive: true,
           },
         })
-      : await User.findByPk(userId);
+      : await User.findOne({
+          where: {
+            id: userId,
+            isActive: true,
+          },
+        });
+
     if (!user) {
       return null;
     }

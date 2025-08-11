@@ -1,14 +1,15 @@
 require("module-alias/register");
 
-const env = process.env.NODE_ENV ?? "prod";
-require("dotenv").config({ path: `.${env}.env` });
+const serviceConfig = process.env.SERVICE_CONFIG ?? "test";
+
+require("dotenv").config({ path: `.${serviceConfig}.env` });
 
 global.LIB = global.LIB ?? require("./library");
 
 global.LIB.common = global.LIB.common ?? require("common");
 
 console.log("Starting ks-auth-service service...");
-console.log(`Loaded .${env}.env file`);
+console.log(`Loaded .${serviceConfig}.env file`);
 
 const { hexaLogger, HexaLogTypes } = require("common");
 
@@ -123,6 +124,8 @@ const start = async () => {
   }
 
   const expressApp = require("./express-app");
+  const mcpSessions = require("./mcp-app");
+
   const servicePort = process.env.HTTP_PORT ?? 3000;
   expressServer = expressApp.listen(servicePort);
   console.log(
@@ -130,12 +133,14 @@ const start = async () => {
   );
   console.log(
     "This service is built by Mindbricks Genesis Engine, version:",
-    "1.1.0",
+    "1.3.0",
   );
   console.log(
     "Project is designed with Mindbricks Pattern Ontology, version:",
     "1.0.0",
   );
+  console.log("Project version:", process.env.PROJECT_VERSION);
+  console.log("SERVICE VERSION:", process.env.SERVICE_VERSION);
   await hexaLogger.insertInfo(
     "ListeningHttpPort",
     { port: servicePort },
@@ -160,7 +165,7 @@ const start = async () => {
     );
   }
 
-  if (process.env.NODE_ENV !== "dev") {
+  if (process.env.NODE_ENV !== "development") {
     try {
       // connect to kafka and start listeners
       await connectToKafka();

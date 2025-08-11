@@ -3,7 +3,7 @@ const fs = require("fs");
 
 module.exports = async () => {
   try {
-    if (process.env.NODE_ENV !== "prod") {
+    if (process.env.SERVICE_CONFIG !== "prod") {
       global.currentKeyId = "dev";
       return;
     }
